@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>주단위 날짜 계산기 — 주수 계산·두 날짜 사이·이달의 몇 주차</title>
+  <meta name="description" content="기준일로부터 N주 전·후 날짜 계산, 두 날짜 사이의 주수(몇 주 며칠), 이달의 몇 주차인지 한 번에 확인하는 주단위 날짜 계산기입니다." />
+  <link rel="canonical" href="https://hs0522.github.io/week-calculator/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="주단위 날짜 계산기 — 주수 계산·두 날짜 사이·이달의 몇 주차" />
+  <meta property="og:description" content="기준일로부터 N주 전·후 날짜 계산, 두 날짜 사이의 주수(몇 주 며칠), 이달의 몇 주차인지 한 번에 확인하는 주단위 날짜 계산기입니다." />
+  <!-- Google AdSense 승인 후 아래 주석의 ca-pub ID를 교체해 활성화하세요 -->
+  <!-- <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script> -->
+  <style>
+    :root {
+      --bg: #FAFAFB;
+      --card: #FFFFFF;
+      --line: #E4E4E7;
+      --line-soft: #F1F1F4;
+      --ink: #18181B;
+      --muted: #71717A;
+      --accent: #15803D;
+      --accent-soft: #F0FDF4;
+      --accent-line: #BBF7D0;
+      --ad-bg: #F4F4F5;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+    .wrap {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 16px 16px 48px;
+    }
+    header.top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 0 14px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 14px;
+    }
+    .logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: var(--ink);
+      color: #FFF;
+      display: grid;
+      place-items: center;
+      font-weight: 600;
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+    header.top h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+    header.top p {
+      margin: 1px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .ad-slot {
+      background: var(--ad-bg);
+      border: 1px dashed #D4D4D8;
+      border-radius: 10px;
+      color: var(--muted);
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 12px;
+      margin-bottom: 14px;
+      min-height: 76px;
+    }
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: #F1F1F4;
+      padding: 4px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+    }
+    .tab-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13.5px;
+      font-weight: 500;
+      padding: 9px 6px;
+      border-radius: 7px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .tab-btn.active {
+      background: var(--card);
+      color: var(--ink);
+      font-weight: 600;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .result-box {
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-line);
+      border-radius: 10px;
+      padding: 15px 16px;
+      margin-bottom: 16px;
+    }
+    .result-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .result-label {
+      font-size: 12.5px;
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .result-main {
+      font-size: 24px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      margin: 4px 0 4px;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.3;
+    }
+    .result-main .em {
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .result-sub {
+      font-size: 13px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .copy-btn {
+      border: 1px solid var(--accent-line);
+      background: #FFF;
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      font-family: inherit;
+      flex-shrink: 0;
+    }
+    .copy-btn:hover { background: #DCFCE7; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 600px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+    .field {
+      min-width: 0;
+    }
+    .field label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .mini-link {
+      border: 1px solid var(--line);
+      background: #FFF;
+      color: var(--ink);
+      font-size: 11.5px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .mini-link:hover { background: var(--line-soft); }
+
+    input[type="date"] {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 10px 12px;
+      margin-top: 2px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      font-size: 15px;
+      line-height: 1.4;
+      font-family: inherit;
+      color: var(--ink);
+      background: #FFF;
+      font-variant-numeric: tabular-nums;
+      text-align: left;
+      cursor: pointer;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    input[type="date"]:focus {
+      outline: none;
+      border-color: var(--ink);
+    }
+
+    .week-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .num-unit {
+      position: relative;
+      display: flex;
+      align-items: center;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #FFF;
+      height: 44px;
+      padding-right: 12px;
+    }
+    .num-unit:focus-within {
+      border-color: var(--ink);
+    }
+    .num-unit input[type="number"] {
+      width: 100%;
+      min-width: 0;
+      height: 100%;
+      border: 0;
+      background: transparent;
+      padding: 0 6px 0 12px;
+      font-size: 16px;
+      font-family: inherit;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+      outline: none;
+    }
+    .num-unit span {
+      font-size: 14px;
+      color: var(--muted);
+      font-weight: 500;
+      flex-shrink: 0;
+    }
+    .seg {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+      height: 44px;
+    }
+    .seg button {
+      border: 0;
+      background: #FFF;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 500;
+      padding: 0 18px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .seg button.active {
+      background: var(--ink);
+      color: #FFF;
+      font-weight: 600;
+    }
+
+    .pills-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-top: 12px;
+    }
+    .pill {
+      border: 1px solid var(--line);
+      background: #FFF;
+      color: var(--ink);
+      font-size: 13px;
+      padding: 8px 4px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: inherit;
+      font-variant-numeric: tabular-nums;
+      text-align: center;
+    }
+    .pill.active {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #FFF;
+      font-weight: 600;
+    }
+
+    .opts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .chk {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--ink);
+      cursor: pointer;
+      user-select: none;
+    }
+    .chk input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--ink);
+      margin: 0;
+    }
+
+    .rule-note {
+      margin-top: 14px;
+      padding-top: 10px;
+      border-top: 1px solid var(--line-soft);
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .quick-table-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      margin: 0 0 10px;
+      color: var(--ink);
+    }
+    table.qtable {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      font-variant-numeric: tabular-nums;
+    }
+    table.qtable th, table.qtable td {
+      text-align: left;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--line-soft);
+    }
+    table.qtable th {
+      color: var(--muted);
+      font-weight: 500;
+      font-size: 12px;
+      background: #FAFAFB;
+    }
+    table.qtable td.num {
+      text-align: right;
+      color: var(--muted);
+    }
+
+    .guide h2 {
+      font-size: 16px;
+      font-weight: 600;
+      margin: 0 0 10px;
+    }
+    .guide h3 {
+      font-size: 14px;
+      font-weight: 600;
+      margin: 16px 0 6px;
+    }
+    .guide p, .guide li {
+      font-size: 13.5px;
+      color: #3F3F46;
+      margin: 0 0 8px;
+    }
+    .guide ul {
+      padding-left: 18px;
+      margin: 6px 0 12px;
+    }
+    .faq-item {
+      padding: 12px 0;
+      border-top: 1px solid var(--line-soft);
+    }
+    .faq-q {
+      font-size: 13.5px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .faq-a {
+      font-size: 13px;
+      color: #52525B;
+    }
+    footer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <div class="logo">주</div>
+      <div>
+        <h1>주단위 날짜 계산기</h1>
+        <p>주수 계산, 두 날짜 사이 주수, 이달의 몇 주차 한 번에 확인</p>
+      </div>
+    </header>
+
+    <div class="ad-slot" aria-label="상단 광고 영역">
+      AdSense 상단 반응형 광고 영역 (728×90 / 모바일 320×100)
+    </div>
+
+    <div class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="offset" role="tab" aria-selected="true">주수 계산</button>
+      <button class="tab-btn" data-tab="diff" role="tab" aria-selected="false">두 날짜 사이 주수</button>
+      <button class="tab-btn" data-tab="weeknum" role="tab" aria-selected="false">몇 주차 확인</button>
+    </div>
+
+    <!-- 1. 주수 계산 -->
+    <section class="card panel active" id="panel-offset">
+      <div class="result-box">
+        <div class="result-top">
+          <span class="result-label" id="offset-res-label">기준일로부터 12주 후</span>
+          <button type="button" class="copy-btn" id="copy-offset">결과 복사</button>
+        </div>
+        <div class="result-main" id="offset-res-date">-</div>
+        <div class="result-sub" id="offset-res-sub">-</div>
+      </div>
+
+      <div class="field">
+        <label>
+          <span>기준 날짜</span>
+          <button type="button" class="mini-link" id="offset-reset">초기화</button>
+        </label>
+        <input type="date" id="offset-base" />
+      </div>
+
+      <div class="week-row">
+        <div class="num-unit">
+          <input type="number" id="offset-weeks" min="0" max="500" value="12" inputmode="numeric" />
+          <span>주</span>
+        </div>
+        <div class="seg" id="offset-dir">
+          <button type="button" data-dir="before">전</button>
+          <button type="button" data-dir="after" class="active">후</button>
+        </div>
+      </div>
+
+      <div class="pills-grid" id="offset-pills">
+        <button type="button" class="pill" data-w="1">1주</button>
+        <button type="button" class="pill" data-w="2">2주</button>
+        <button type="button" class="pill" data-w="4">4주</button>
+        <button type="button" class="pill" data-w="8">8주</button>
+        <button type="button" class="pill active" data-w="12">12주</button>
+        <button type="button" class="pill" data-w="20">20주</button>
+        <button type="button" class="pill" data-w="24">24주</button>
+        <button type="button" class="pill" data-w="40">40주</button>
+      </div>
+
+      <div class="rule-note">* 주수 계산은 7일을 1주로 계산합니다.</div>
+    </section>
+
+    <!-- 2. 두 날짜 사이 주수 -->
+    <section class="card panel" id="panel-diff">
+      <div class="result-box">
+        <div class="result-top">
+          <span class="result-label">두 날짜 사이 기간</span>
+          <button type="button" class="copy-btn" id="copy-diff">결과 복사</button>
+        </div>
+        <div class="result-main" id="diff-res-main">-</div>
+        <div class="result-sub" id="diff-res-sub">-</div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label>
+            <span>시작일</span>
+            <button type="button" class="mini-link" id="diff-reset">초기화</button>
+          </label>
+          <input type="date" id="diff-start" />
+        </div>
+        <div class="field">
+          <label><span>종료일</span></label>
+          <input type="date" id="diff-end" />
+        </div>
+      </div>
+
+      <div class="rule-note">* 주수 계산은 7일을 1주로 계산합니다.</div>
+    </section>
+
+    <!-- 3. 몇 주차 확인 (이달의 몇째주 중심) -->
+    <section class="card panel" id="panel-weeknum">
+      <div class="result-box">
+        <div class="result-top">
+          <span class="result-label" id="wn-res-label">이달의 주차</span>
+          <button type="button" class="copy-btn" id="copy-wn">결과 복사</button>
+        </div>
+        <div class="result-main" id="wn-res-main">-</div>
+        <div class="result-sub" id="wn-res-sub">-</div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label>
+            <span>기준일 (기본: 이달 1일)</span>
+            <button type="button" class="mini-link" id="wn-reset">초기화</button>
+          </label>
+          <input type="date" id="wn-base" />
+        </div>
+        <div class="field">
+          <label><span>확인할 날짜</span></label>
+          <input type="date" id="wn-date" />
+        </div>
+      </div>
+
+      <div class="rule-note">* 월요일~일요일을 한 주로 보며, 기준일이 속한 주가 1주차입니다.</div>
+    </section>
+
+    <!-- 기준일별 주요 주수 한눈에 보기 (주수 계산 탭 전용) -->
+    <section class="card" id="quick-table-card">
+      <h2 class="quick-table-title">기준일별 주요 주수 한눈에 보기</h2>
+      <table class="qtable">
+        <thead>
+          <tr>
+            <th>기간</th>
+            <th>해당 날짜</th>
+            <th class="num">일수</th>
+          </tr>
+        </thead>
+        <tbody id="quick-tbody"></tbody>
+      </table>
+    </section>
+
+    <div class="ad-slot" aria-label="중간 광고 영역">
+      AdSense 본문 중간 반응형 광고 영역
+    </div>
+
+    <!-- 애드센스 승인용 가이드 & FAQ -->
+    <article class="card guide">
+      <h2>주단위 날짜 계산기 활용 가이드</h2>
+      <p>
+        달력에서 일주일씩 손으로 세다 보면 월말(28일·30일·31일)이 겹쳐 날짜가 하루씩 어긋나기 쉽습니다.
+        주단위 날짜 계산기는 7일을 1주로 계산해 정확한 N주 전후 날짜와 두 날짜 사이의 주수, 이달의 몇 주차인지 바로 알려줍니다.
+      </p>
+
+      <h3>언제 많이 쓰나요?</h3>
+      <ul>
+        <li><strong>임신·육아 주수 계산</strong>: 12주(초기), 20주(중기), 40주(출산 예정일) 일정을 한 번에 확인할 수 있습니다.</li>
+        <li><strong>이달의 주차 확인</strong>: 학사·업무 일정이나 주간 보고에서 오늘이 이번 달 몇 주차인지 바로 확인할 수 있습니다.</li>
+        <li><strong>필라테스·헬스 회원권 및 정기권</strong>: 8주·12주·24주 등록 시 정확한 만료일과 잔여 주수를 확인할 때 유용합니다.</li>
+      </ul>
+
+      <h3>자주 묻는 질문 (FAQ)</h3>
+      <div class="faq-item">
+        <div class="faq-q">Q. 4주는 정확히 한 달과 같은가요?</div>
+        <div class="faq-a">4주는 항상 28일이므로, 30일이나 31일이 있는 달보다 2~3일 짧습니다. 따라서 주단위 계약이나 주수 계산은 ‘개월’ 대신 7일 단위(주)로 세어야 오차가 없습니다.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">Q. 이달의 몇 주차는 어떤 기준으로 계산되나요?</div>
+        <div class="faq-a">월요일~일요일을 한 주로 보고, 기준일(기본 이달 1일)이 속한 주를 1주차로 계산해 직관적인 주간 범위와 함께 보여줍니다.</div>
+      </div>
+    </article>
+
+    <footer>
+      주단위 날짜 계산기 · <a href="about.html" style="color: inherit; text-decoration: underline;">이용안내</a> · <a href="privacy.html" style="color: inherit; text-decoration: underline;">개인정보처리방침</a> (서버 저장 없이 브라우저에서 즉시 계산됩니다)
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const DAYS = ['일', '월', '화', '수', '목', '금', '토'];
+      function pad(n) { return String(n).padStart(2, '0'); }
+      function toStr(d) {
+        return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+      }
+      function parseDate(s) {
+        if (!s) return null;
+        const [y, m, d] = s.split('-').map(Number);
+        return new Date(y, m - 1, d);
+      }
+      function fmtKo(d) {
+        return `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일 (${DAYS[d.getDay()]})`;
+      }
+      function addCalendarDays(d, delta) {
+        const r = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+        r.setDate(r.getDate() + delta);
+        return r;
+      }
+      function copyText(text, btn) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).catch(() => {});
+        }
+        const orig = btn.textContent;
+        btn.textContent = '복사됨';
+        setTimeout(() => { btn.textContent = orig; }, 1200);
+      }
+
+      // Make tapping anywhere on date input open calendar picker on supported browsers
+      document.querySelectorAll('input[type="date"]').forEach(el => {
+        el.addEventListener('click', () => {
+          if (typeof el.showPicker === 'function') {
+            try { el.showPicker(); } catch (_) {}
+          }
+        });
+      });
+
+      const today = new Date();
+      const todayStr = toStr(today);
+      const quickTableCard = document.getElementById('quick-table-card');
+
+      // Tabs
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.tab-btn').forEach(b => {
+            b.classList.remove('active');
+            b.setAttribute('aria-selected', 'false');
+          });
+          document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+          btn.classList.add('active');
+          btn.setAttribute('aria-selected', 'true');
+          document.getElementById('panel-' + btn.dataset.tab).classList.add('active');
+          quickTableCard.style.display = btn.dataset.tab === 'offset' ? 'block' : 'none';
+        });
+      });
+
+      // 1. 주수 계산
+      const baseEl = document.getElementById('offset-base');
+      const weeksEl = document.getElementById('offset-weeks');
+      let dir = 'after';
+      baseEl.value = todayStr;
+
+      function calcOffset() {
+        const base = parseDate(baseEl.value) || today;
+        const w = Math.max(0, parseInt(weeksEl.value || '0', 10));
+        const sign = dir === 'after' ? 1 : -1;
+        const days = w * 7;
+        const target = addCalendarDays(base, sign * days);
+
+        document.getElementById('offset-res-label').textContent =
+          `기준일(${base.getMonth() + 1}/${base.getDate()})로부터 ${w}주 ${dir === 'after' ? '후' : '전'}`;
+        document.getElementById('offset-res-date').textContent = fmtKo(target);
+        document.getElementById('offset-res-sub').textContent =
+          `${w}주 0일째 날입니다. (총 ${days}일)`;
+
+        const quickWeeks = [1, 2, 4, 8, 12, 20, 24, 40];
+        const tbody = document.getElementById('quick-tbody');
+        tbody.innerHTML = quickWeeks.map(qw => {
+          const qd = qw * 7;
+          const qt = addCalendarDays(base, sign * qd);
+          return `<tr><td>${qw}주 ${dir === 'after' ? '후' : '전'}</td><td>${fmtKo(qt)}</td><td class="num">${qd}일</td></tr>`;
+        }).join('');
+      }
+
+      document.getElementById('offset-reset').addEventListener('click', () => {
+        baseEl.value = todayStr;
+        weeksEl.value = '12';
+        dir = 'after';
+        document.querySelectorAll('#offset-dir button').forEach(x => {
+          x.classList.toggle('active', x.dataset.dir === 'after');
+        });
+        document.querySelectorAll('#offset-pills .pill').forEach(x => {
+          x.classList.toggle('active', x.dataset.w === '12');
+        });
+        calcOffset();
+      });
+      document.querySelectorAll('#offset-dir button').forEach(b => {
+        b.addEventListener('click', () => {
+          document.querySelectorAll('#offset-dir button').forEach(x => x.classList.remove('active'));
+          b.classList.add('active');
+          dir = b.dataset.dir;
+          calcOffset();
+        });
+      });
+      document.querySelectorAll('#offset-pills .pill').forEach(p => {
+        p.addEventListener('click', () => {
+          document.querySelectorAll('#offset-pills .pill').forEach(x => x.classList.remove('active'));
+          p.classList.add('active');
+          weeksEl.value = p.dataset.w;
+          calcOffset();
+        });
+      });
+      [baseEl, weeksEl].forEach(el => el.addEventListener('input', () => {
+        document.querySelectorAll('#offset-pills .pill').forEach(x => {
+          x.classList.toggle('active', x.dataset.w === weeksEl.value);
+        });
+        calcOffset();
+      }));
+      document.getElementById('copy-offset').addEventListener('click', function () {
+        const text = `${document.getElementById('offset-res-label').textContent}: ${document.getElementById('offset-res-date').textContent} (${document.getElementById('offset-res-sub').textContent})`;
+        copyText(text, this);
+      });
+
+      // 2. 두 날짜 사이 주수
+      const diffStartEl = document.getElementById('diff-start');
+      const diffEndEl = document.getElementById('diff-end');
+      diffStartEl.value = todayStr;
+      diffEndEl.value = toStr(addCalendarDays(today, 84));
+
+      function calcDiff() {
+        const s = parseDate(diffStartEl.value);
+        const e = parseDate(diffEndEl.value);
+        if (!s || !e) return;
+        const a = s <= e ? s : e;
+        const b = s <= e ? e : s;
+        const total = Math.round((b - a) / 86400000);
+        const weeks = Math.floor(total / 7);
+        const rem = total % 7;
+
+        let weekdays = 0;
+        let weekends = 0;
+        for (let i = 1; i <= total; i++) {
+          const cur = addCalendarDays(a, i);
+          const d = cur.getDay();
+          if (d === 0 || d === 6) weekends++;
+          else weekdays++;
+        }
+
+        document.getElementById('diff-res-main').textContent = `${weeks}주 ${rem}일 (총 ${total}일)`;
+        document.getElementById('diff-res-sub').textContent =
+          `평일(월~금) ${weekdays}일 (${Math.floor(weekdays / 5)}주 ${weekdays % 5}일) · 주말 ${weekends}일`;
+      }
+
+      document.getElementById('diff-reset').addEventListener('click', () => {
+        diffStartEl.value = todayStr;
+        diffEndEl.value = toStr(addCalendarDays(today, 84));
+        calcDiff();
+      });
+      [diffStartEl, diffEndEl].forEach(el => el.addEventListener('input', calcDiff));
+      document.getElementById('copy-diff').addEventListener('click', function () {
+        const text = `${diffStartEl.value} ~ ${diffEndEl.value}: ${document.getElementById('diff-res-main').textContent}`;
+        copyText(text, this);
+      });
+
+      // 3. 몇 주차 확인
+      const wnBaseEl = document.getElementById('wn-base');
+      const wnEl = document.getElementById('wn-date');
+      const firstOfMonthStr = toStr(new Date(today.getFullYear(), today.getMonth(), 1));
+      wnBaseEl.value = firstOfMonthStr;
+      wnEl.value = todayStr;
+
+      function mondayOf(d) {
+        const dow = d.getDay() === 0 ? 7 : d.getDay();
+        return addCalendarDays(d, -(dow - 1));
+      }
+      function calcWeekNum() {
+        const base = parseDate(wnBaseEl.value) || new Date(today.getFullYear(), today.getMonth(), 1);
+        const d = parseDate(wnEl.value) || today;
+        const firstMon = mondayOf(base);
+        const curMon = mondayOf(d);
+        const monthWeek = Math.floor(Math.round((curMon - firstMon) / 86400000) / 7) + 1;
+        const curSun = addCalendarDays(curMon, 6);
+        const subject = wnEl.value === todayStr ? '오늘은' : '선택하신 날은';
+
+        document.getElementById('wn-res-label').textContent =
+          `${base.getFullYear()}년 ${base.getMonth() + 1}월 ${base.getDate()}일 기준`;
+        document.getElementById('wn-res-main').innerHTML =
+          `${subject} <span class="em">${monthWeek}주차</span>입니다.`;
+        document.getElementById('wn-res-sub').textContent =
+          `주간 범위 ${curMon.getMonth() + 1}/${curMon.getDate()}(월) ~ ${curSun.getMonth() + 1}/${curSun.getDate()}(일)`;
+      }
+      document.getElementById('wn-reset').addEventListener('click', () => {
+        wnBaseEl.value = firstOfMonthStr;
+        wnEl.value = todayStr;
+        calcWeekNum();
+      });
+      [wnBaseEl, wnEl].forEach(el => el.addEventListener('input', calcWeekNum));
+      document.getElementById('copy-wn').addEventListener('click', function () {
+        const text = `${document.getElementById('wn-res-main').textContent} (${document.getElementById('wn-res-sub').textContent})`;
+        copyText(text, this);
+      });
+
+      calcOffset();
+      calcDiff();
+      calcWeekNum();
+    })();
+  </script>
+</body>
+</html>
