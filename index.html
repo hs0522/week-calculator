@@ -707,7 +707,9 @@
         calcOffset();
       }));
       document.getElementById('copy-offset').addEventListener('click', function () {
-        const text = `${document.getElementById('offset-res-label').textContent}: ${document.getElementById('offset-res-date').textContent} (${document.getElementById('offset-res-sub').textContent})`;
+        const base = parseDate(baseEl.value) || today;
+        const w = Math.max(0, parseInt(weeksEl.value || '0', 10));
+        const text = `${base.getMonth() + 1}/${base.getDate()} 기준 ${w}주 ${dir === 'after' ? '후' : '전'}: ${document.getElementById('offset-res-date').textContent} (총 ${w * 7}일)`;
         copyText(text, this);
       });
 
@@ -786,7 +788,7 @@
       });
       [wnBaseEl, wnEl].forEach(el => el.addEventListener('input', calcWeekNum));
       document.getElementById('copy-wn').addEventListener('click', function () {
-        const text = `${document.getElementById('wn-res-main').textContent} (${document.getElementById('wn-res-sub').textContent})`;
+        const text = `${document.getElementById('wn-res-label').textContent} ${document.getElementById('wn-res-main').textContent} (${document.getElementById('wn-res-sub').textContent})`;
         copyText(text, this);
       });
 
